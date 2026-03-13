@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ya Voy — Store Route Intelligence</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Nunito Sans',sans-serif;background:#f0f4f8;color:#1a2744;display:flex;flex-direction:column;height:100vh}
+
+  /* ── HEADER ─────────────── */
+  header{
+    display:flex;align-items:center;gap:14px;
+    padding:0 20px;height:60px;
+    background:#fff;
+    border-bottom:2px solid #e8edf5;
+    flex-shrink:0;z-index:1000;
+    box-shadow:0 2px 12px rgba(26,39,68,.07);
+  }
+  .logo-mark{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+  }
+  .logo-icon{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,#1a2744 0%,#2d4a8c 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;
+    color:#fff;letter-spacing:-0.5px;flex-shrink:0;
+    box-shadow:0 2px 8px rgba(26,39,68,.25);
+  }
+  .logo-text .brand{
+    font-family:'Nunito',sans-serif;font-weight:900;font-size:19px;
+    color:#1a2744;letter-spacing:-0.5px;line-height:1;
+  }
+  .logo-text .tagline{
+    font-size:11px;color:#7a91b8;font-weight:600;line-height:1;
+    letter-spacing:0.3px;
+  }
+
+  /* Banner Toggle */
+  .banner-toggle{
+    display:flex;gap:6px;margin-left:auto;align-items:center;
+    background:#f0f4f8;padding:4px;border-radius:12px;border:1.5px solid #e0e8f4;
+  }
+  .btog{
+    display:flex;align-items:center;gap:7px;
+    padding:7px 13px;border-radius:9px;cursor:pointer;
+    border:none;font-family:'Nunito',sans-serif;font-weight:700;
+    font-size:13px;transition:all .22s;background:transparent;color:#7a91b8;
+    white-space:nowrap;
+  }
+  .btog.active-fresco{background:#fff;color:#a16207;box-shadow:0 1px 6px rgba(0,0,0,.1);}
+  .btog.active-sedanos{background:#fff;color:#b91c1c;box-shadow:0 1px 6px rgba(0,0,0,.1);}
+  .btog.active-both{background:#fff;color:#1a2744;box-shadow:0 1px 6px rgba(0,0,0,.1);}
+  .btog-dot{width:9px;height:9px;border-radius:50%}
+  .dot-fresco{background:#FFD600}
+  .dot-sedanos{background:#dc2626}
+  .dot-both{background:linear-gradient(135deg,#FFD600 50%,#dc2626 50%)}
+  .btog-count{
+    font-size:10px;font-weight:800;opacity:.6;
+    background:currentColor;color:#fff;border-radius:10px;
+    padding:1px 5px;opacity:1;
+  }
+  .count-fresco{background:#fffde0;color:#a16207}
+  .count-sedanos{background:#fee2e2;color:#b91c1c}
+  .count-both{background:#e8edf5;color:#1a2744}
+
+  /* Stats */
+  .header-stats{
+    display:flex;gap:16px;margin-left:16px;padding-left:16px;
+    border-left:1.5px solid #e8edf5;
+  }
+  .hstat{text-align:center}
+  .hstat-val{font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;color:#1a2744;line-height:1}
+  .hstat-lbl{font-size:10px;color:#7a91b8;font-weight:600;line-height:1;margin-top:1px}
+
+  /* ── LAYOUT ─────────────── */
+  .layout{display:flex;flex:1;overflow:hidden}
+
+  /* ── SIDEBAR ─────────────── */
+  .sidebar{
+    width:300px;flex-shrink:0;background:#fff;
+    border-right:2px solid #e8edf5;
+    display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:2px 0 12px rgba(26,39,68,.05);
+  }
+
+  .s-section{padding:14px 16px;border-bottom:1.5px solid #f0f4f8}
+
+  .s-label{
+    font-family:'Nunito',sans-serif;font-weight:800;
+    font-size:10px;color:#7a91b8;text-transform:uppercase;
+    letter-spacing:1.2px;margin-bottom:10px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .s-label::after{content:'';flex:1;height:1px;background:#f0f4f8}
+
+  /* selection slots */
+  .sel-row{display:flex;gap:8px}
+  .sel-slot{
+    flex:1;border-radius:10px;padding:10px 11px;
+    background:#f7f9fc;border:2px solid #e8edf5;
+    transition:all .2s;
+  }
+  .sel-slot.slot-a.filled{border-color:#16a34a;background:#f0fdf4}
+  .sel-slot.slot-b.filled{border-color:#2563eb;background:#eff6ff}
+  .sel-slot.slot-b.waiting{border-color:#f59e0b;border-style:dashed;background:#fffbeb}
+  .slot-tag{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#aab8d4;margin-bottom:3px}
+  .slot-a.filled .slot-tag{color:#16a34a}
+  .slot-b.filled .slot-tag{color:#2563eb}
+  .slot-name{font-size:11.5px;font-weight:600;color:#aab8d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot-name.filled{color:#1a2744}
+
+  .btn-clear{
+    width:100%;margin-top:10px;padding:9px;
+    background:#f7f9fc;border:1.5px solid #e8edf5;
+    border-radius:10px;color:#7a91b8;
+    font-family:'Nunito',sans-serif;font-weight:700;
+    font-size:12px;cursor:pointer;transition:all .2s;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn-clear:hover{border-color:#fca5a5;color:#dc2626;background:#fff5f5}
+  .btn-clear::before{content:'↺';font-size:14px}
+
+  /* loading */
+  .loading-route{
+    padding:20px 16px;text-align:center;border-bottom:1.5px solid #f0f4f8;display:none;
+  }
+  .loading-route.show{display:block}
+  .spin{
+    width:24px;height:24px;border:3px solid #e8edf5;border-top-color:#FFD600;
+    border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 8px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* route result */
+  .route-result{padding:14px 16px;border-bottom:1.5px solid #f0f4f8;display:none}
+  .route-result.show{display:block}
+
+  .time-cards{display:flex;gap:7px;margin-bottom:10px}
+  .tcard{
+    flex:1;border-radius:12px;padding:12px 11px;border:2px solid;text-align:center;
+  }
+  .tcard.best{border-color:#FFD600;background:#fffde0}
+  .tcard.worst{border-color:#fecaca;background:#fff5f5}
+  .tc-badge{
+    display:inline-block;font-family:'Nunito',sans-serif;
+    font-size:9px;font-weight:800;text-transform:uppercase;
+    letter-spacing:.8px;padding:2px 7px;border-radius:20px;margin-bottom:6px;
+  }
+  .tcard.best .tc-badge{background:#fffde0;color:#a16207}
+  .tcard.worst .tc-badge{background:#fee2e2;color:#dc2626}
+  .tc-val{
+    font-family:'Nunito',sans-serif;font-weight:900;font-size:28px;
+    line-height:1;letter-spacing:-1px;
+  }
+  .tcard.best .tc-val{color:#a16207}
+  .tcard.worst .tc-val{color:#b91c1c}
+  .tc-unit{font-size:13px;font-weight:700;opacity:.7}
+  .tc-sub{font-size:10px;font-weight:600;opacity:.6;margin-top:3px}
+
+  .route-meta{
+    display:flex;gap:7px;margin-bottom:8px;
+  }
+  .rmeta-pill{
+    flex:1;background:#f7f9fc;border:1.5px solid #e8edf5;border-radius:8px;
+    padding:7px 10px;text-align:center;
+  }
+  .rmp-val{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;color:#1a2744}
+  .rmp-lbl{font-size:9px;font-weight:600;color:#aab8d4;text-transform:uppercase;letter-spacing:.7px}
+
+  .traffic-note{
+    font-size:10.5px;font-weight:600;color:#92a8c8;line-height:1.55;
+    padding:9px 11px;border-radius:9px;
+    background:#f7f9fc;border:1.5px solid #e8edf5;
+  }
+
+  /* location list */
+  .loc-search{padding:10px 16px 6px;border-bottom:1.5px solid #f0f4f8}
+  .search-wrap{position:relative}
+  .search-wrap input{
+    width:100%;padding:8px 12px 8px 34px;border-radius:9px;
+    border:1.5px solid #e8edf5;background:#f7f9fc;
+    font-family:'Nunito Sans',sans-serif;font-size:13px;color:#1a2744;
+    outline:none;transition:border-color .2s;
+  }
+  .search-wrap input:focus{border-color:#93c5fd;background:#fff}
+  .search-wrap input::placeholder{color:#aab8d4}
+  .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+
+  .loc-list{flex:1;overflow-y:auto;padding:6px 8px 10px}
+  .loc-list::-webkit-scrollbar{width:4px}
+  .loc-list::-webkit-scrollbar-track{background:transparent}
+  .loc-list::-webkit-scrollbar-thumb{background:#dde5f0;border-radius:2px}
+
+  .grp-hdr{
+    font-family:'Nunito',sans-serif;font-weight:800;
+    font-size:10px;color:#aab8d4;text-transform:uppercase;
+    letter-spacing:1.2px;padding:10px 6px 4px;
+  }
+
+  .loc-item{
+    display:flex;align-items:center;gap:10px;
+    padding:7px 8px;border-radius:10px;cursor:pointer;
+    border:1.5px solid transparent;transition:all .15s;
+    margin-bottom:2px;
+  }
+  .loc-item:hover{background:#f7f9fc;border-color:#e8edf5}
+  .loc-item.hi-a{background:#f0fdf4;border-color:#86efac}
+  .loc-item.hi-b{background:#eff6ff;border-color:#93c5fd}
+  .loc-item.banner-sedanos{display:none}
+  .loc-item.banner-fresco{display:flex}
+  .loc-item.banner-office{display:flex}
+
+  .loc-badge{
+    width:36px;height:30px;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Nunito',sans-serif;font-weight:800;font-size:9.5px;
+    flex-shrink:0;letter-spacing:-0.2px;
+  }
+  .lb-store{background:#fffde0;color:#a16207}
+  .lb-liquor{background:#fef3c7;color:#b45309}
+  .lb-office{background:#e8edf5;color:#1a2744}
+  .lb-sedanos{background:#fee2e2;color:#b91c1c}
+
+  .li-info{flex:1;min-width:0}
+  .li-name{font-size:12px;font-weight:700;color:#1a2744;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li-addr{font-size:10px;color:#aab8d4;font-weight:500}
+
+  /* ── MAP ─────────────── */
+  #map-wrap{flex:1;position:relative;overflow:hidden}
+  #map{width:100%;height:100%}
+
+  /* OOP indicators */
+  .oop-badge{
+    position:absolute;z-index:900;
+    background:#fff;border:2px solid #f59e0b;
+    border-radius:20px;padding:6px 13px;
+    font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;
+    color:#a16207;display:none;align-items:center;gap:6px;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);cursor:pointer;
+    transition:all .2s;
+  }
+  .oop-badge:hover{background:#fffbeb;transform:scale(1.03)}
+  .oop-badge .oop-arrow{font-size:14px}
+
+  /* Legend */
+  .map-legend{
+    position:absolute;bottom:24px;right:16px;z-index:900;
+    background:#fff;border:1.5px solid #e8edf5;
+    border-radius:12px;padding:12px 15px;
+    box-shadow:0 4px 20px rgba(26,39,68,.1);
+  }
+  .ml-title{
+    font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;
+    color:#7a91b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;
+  }
+  .ml-item{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:11.5px;font-weight:600;color:#1a2744}
+  .ml-item:last-child{margin-bottom:0}
+  .ml-sw{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+
+  /* Leaflet popup */
+  .leaflet-popup-content-wrapper{
+    background:#fff !important;border:2px solid #e8edf5 !important;
+    border-radius:14px !important;box-shadow:0 8px 32px rgba(26,39,68,.15) !important;
+    padding:0 !important;
+  }
+  .leaflet-popup-tip{display:none!important}
+  .leaflet-popup-tip-container{display:none!important}
+  .leaflet-popup-content{margin:0 !important;padding:0 !important}
+  .leaflet-popup-close-button{
+    color:#aab8d4 !important;right:12px !important;top:12px !important;
+    font-size:18px !important;line-height:1 !important;
+  }
+  .leaflet-popup-close-button:hover{color:#1a2744 !important}
+
+  .popup-body{padding:16px 18px}
+  .popup-banner-tag{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;
+    text-transform:uppercase;letter-spacing:.8px;padding:3px 9px;
+    border-radius:20px;margin-bottom:8px;
+  }
+  .pt-fresco-store{background:#fffde0;color:#a16207}
+  .pt-fresco-liquor{background:#fef3c7;color:#b45309}
+  .pt-sedanos{background:#fee2e2;color:#b91c1c}
+  .pt-office{background:#e8edf5;color:#1a2744}
+  .popup-name{
+    font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;
+    color:#1a2744;margin-bottom:4px;line-height:1.2;
+  }
+  .popup-addr{font-size:11.5px;color:#7a91b8;font-weight:500;line-height:1.55;margin-bottom:6px}
+  .popup-contact{font-size:11.5px;color:#4b68a8;font-weight:600}
+  .popup-actions{
+    display:flex;gap:7px;margin-top:11px;padding-top:11px;
+    border-top:1.5px solid #f0f4f8;
+  }
+  .pop-btn{
+    flex:1;padding:7px;border-radius:8px;font-family:'Nunito',sans-serif;
+    font-weight:800;font-size:11px;cursor:pointer;text-align:center;
+    border:2px solid;transition:all .18s;text-transform:uppercase;letter-spacing:.4px;
+  }
+  .pop-btn.ob{border-color:#86efac;color:#15803d;background:#f0fdf4}
+  .pop-btn.ob:hover{background:#dcfce7}
+  .pop-btn.od{border-color:#93c5fd;color:#1d4ed8;background:#eff6ff}
+  .pop-btn.od:hover{background:#dbeafe}
+  .pop-btn.dis{border-color:#e8edf5;color:#aab8d4;cursor:default;background:#f7f9fc;pointer-events:none}
+
+  /* tip banner */
+  .map-tip{
+    position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    z-index:900;background:#fff;border:1.5px solid #e8edf5;
+    border-radius:20px;padding:7px 16px;
+    font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:#7a91b8;
+    box-shadow:0 3px 14px rgba(26,39,68,.1);white-space:nowrap;
+    transition:opacity .4s;pointer-events:none;
+  }
+  .map-tip.hide{opacity:0}
+
+  /* hidden by banner */
+  .banner-hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a class="logo-mark" href="#">
+    <div class="logo-icon">YV</div>
+    <div class="logo-text">
+      <div class="brand">Ya Voy</div>
+      <div class="tagline">Store Route Intelligence</div>
+    </div>
+  </a>
+
+  <!-- Banner Toggle -->
+  <div class="banner-toggle">
+    <button class="btog active-fresco" id="btog-fresco" onclick="setBanner('fresco')">
+      <span class="btog-dot dot-fresco"></span>
+      Fresco
+      <span class="btog-count count-fresco" id="count-fresco">33</span>
+    </button>
+    <button class="btog" id="btog-sedanos" onclick="setBanner('sedanos')">
+      <span class="btog-dot dot-sedanos"></span>
+      Sedanos
+      <span class="btog-count count-sedanos" id="count-sedanos">35</span>
+    </button>
+    <button class="btog" id="btog-both" onclick="setBanner('both')">
+      <span class="btog-dot dot-both"></span>
+      Both
+      <span class="btog-count count-both" id="count-both">68</span>
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="header-stats">
+    <div class="hstat"><div class="hstat-val" id="vis-count">33</div><div class="hstat-lbl">Locations</div></div>
+    <div class="hstat"><div class="hstat-val">6</div><div class="hstat-lbl">Markets</div></div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+
+    <!-- Route Planner -->
+    <div class="s-section">
+      <div class="s-label">Route Planner</div>
+      <p style="font-size:12px;color:#7a91b8;font-weight:600;line-height:1.6;margin-bottom:10px">
+        Select two locations to calculate drive time — with and without traffic.
+      </p>
+      <div class="sel-row">
+        <div class="sel-slot slot-a" id="slot-a">
+          <div class="slot-tag">Origin</div>
+          <div class="slot-name" id="slot-a-name">Pick a store</div>
+        </div>
+        <div class="sel-slot slot-b" id="slot-b">
+          <div class="slot-tag">Destination</div>
+          <div class="slot-name" id="slot-b-name">Pick a store</div>
+        </div>
+      </div>
+      <button class="btn-clear" onclick="clearSel()">Clear Selection</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-route" id="loading-route">
+      <div class="spin"></div>
+      <div style="font-size:11px;color:#7a91b8;font-weight:700">Calculating route…</div>
+    </div>
+
+    <!-- Route Result -->
+    <div class="route-result" id="route-result">
+      <div class="s-label">Travel Times</div>
+      <div class="time-cards">
+        <div class="tcard best">
+          <div class="tc-badge">Best Case</div>
+          <div class="tc-val" id="t-fast">—<span class="tc-unit" id="t-fast-u"> min</span></div>
+          <div class="tc-sub">No traffic</div>
+        </div>
+        <div class="tcard worst">
+          <div class="tc-badge">Rush Hour</div>
+          <div class="tc-val" id="t-slow">—<span class="tc-unit" id="t-slow-u"> min</span></div>
+          <div class="tc-sub">With traffic</div>
+        </div>
+      </div>
+      <div class="route-meta">
+        <div class="rmeta-pill">
+          <div class="rmp-val" id="r-dist">—</div>
+          <div class="rmp-lbl">Distance</div>
+        </div>
+        <div class="rmeta-pill">
+          <div class="rmp-val" id="r-delay">—</div>
+          <div class="rmp-lbl">Traffic Delay</div>
+        </div>
+      </div>
+      <div class="traffic-note" id="traffic-note"></div>
+    </div>
+
+    <!-- Search -->
+    <div class="loc-search">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="loc-search-input" placeholder="Search locations…" oninput="filterList(this.value)">
+      </div>
+    </div>
+
+    <!-- Location List -->
+    <div class="loc-list" id="loc-list"></div>
+  </div>
+
+  <!-- MAP -->
+  <div id="map-wrap">
+    <div id="map"></div>
+    <div class="map-tip" id="map-tip">👆 Click any store pin to begin, or use the list on the left</div>
+    <div class="oop-badge" id="oop-tampa" style="top:16px;left:16px" onclick="flyTo('tampa')">
+      <span class="oop-arrow">↖</span> Tampa — 3 stores
+    </div>
+    <div class="oop-badge" id="oop-lehigh" style="top:52px;left:16px" onclick="flyTo('lehigh')">
+      <span class="oop-arrow">↑</span> Lehigh Acres — 1 store
+    </div>
+    <div class="oop-badge" id="oop-orlando" style="top:88px;left:16px" onclick="flyTo('orlando')">
+      <span class="oop-arrow">↑</span> Orlando / Kissimmee — 3 stores
+    </div>
+    <div class="map-legend">
+      <div class="ml-title">Legend</div>
+      <div class="ml-item"><div class="ml-sw" style="background:#FFD600;border-radius:50% 50% 50% 0;transform:rotate(-45deg)"></div>Fresco</div>
+      <div class="ml-item"><div class="ml-sw" style="background:#d97706;border-radius:50% 50% 50% 0;transform:rotate(-45deg)"></div>Fresco Liquor</div>
+      <div class="ml-item" id="leg-sedanos"><div class="ml-sw" style="background:#dc2626;border-radius:50% 50% 50% 0;transform:rotate(-45deg)"></div>Sedanos</div>
+      <div class="ml-item"><div class="ml-sw" style="background:#475569;border-radius:4px"></div>Office</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────
+const LOCS = [
+  // ── FRESCO Supermarkets ──
+  {id:'l201',  num:'201',  name:'Fresco #201',   addr:'6500 W 4th Ave',          city:'Hialeah',      state:'FL', lat:25.8534, lng:-80.3250, type:'store',   banner:'fresco', contact:'Pedro Carrillo',     phone:'305-558-7618'},
+  {id:'l231',  num:'231',  name:'Fresco #231',   addr:'5850 NW 183rd St',        city:'Hialeah',      state:'FL', lat:25.9289, lng:-80.3175, type:'store',   banner:'fresco', contact:'Edgar Bustillo',      phone:'305-819-0097'},
+  {id:'l235',  num:'235',  name:'Fresco #235',   addr:'3401 NW 18th Ave',        city:'Miami',        state:'FL', lat:25.7987, lng:-80.2298, type:'store',   banner:'fresco', contact:'Jose Noris',          phone:'305-634-4492'},
+  {id:'l237',  num:'237',  name:'Fresco #237',   addr:'12254 SW 8th St',         city:'Miami',        state:'FL', lat:25.7623, lng:-80.3623, type:'store',   banner:'fresco', contact:'Raul Gonzalez',       phone:'305-226-8764'},
+  {id:'l239',  num:'239',  name:'Fresco #239',   addr:'14555 SW 42nd St',        city:'Miami',        state:'FL', lat:25.7392, lng:-80.3820, type:'store',   banner:'fresco', contact:'Pabel Torres',        phone:'305-552-8349'},
+  {id:'l242',  num:'242',  name:'Fresco #242',   addr:'1201 E 10th Ave',         city:'Hialeah',      state:'FL', lat:25.8572, lng:-80.2682, type:'store',   banner:'fresco', contact:'Antonio Estrada',     phone:'305-863-3317'},
+  {id:'l243',  num:'243',  name:'Fresco #243',   addr:'541 W 49th St',           city:'Hialeah',      state:'FL', lat:25.8891, lng:-80.3015, type:'store',   banner:'fresco', contact:'Licet Martin',        phone:'305-556-6588'},
+  {id:'l252',  num:'252',  name:'Fresco #252',   addr:'1525 Coral Way',          city:'Miami',        state:'FL', lat:25.7531, lng:-80.2219, type:'store',   banner:'fresco', contact:'Osiel Gonzalez',      phone:'305-854-8479'},
+  {id:'l270',  num:'270',  name:'Fresco #270',   addr:'2750 W 68th St Ste 201',  city:'Hialeah',      state:'FL', lat:25.9065, lng:-80.3175, type:'store',   banner:'fresco', contact:'Katy Londres',        phone:'305-828-0812'},
+  {id:'l274',  num:'274',  name:'Fresco #274',   addr:'6775 Taft St',            city:'Hollywood',    state:'FL', lat:26.0149, lng:-80.2447, type:'store',   banner:'fresco', contact:'Hector Leiva',        phone:'954-985-0490'},
+  {id:'l283',  num:'283',  name:'Fresco #283',   addr:'8855 Coral Way',          city:'Miami',        state:'FL', lat:25.7489, lng:-80.3234, type:'store',   banner:'fresco', contact:'Johnny Ocampo',       phone:'305-220-9268'},
+  {id:'l286',  num:'286',  name:'Fresco #286',   addr:'948 SW 67th Ave',         city:'Miami',        state:'FL', lat:25.7611, lng:-80.3025, type:'store',   banner:'fresco', contact:'Jose Perez',          phone:'305-262-5886'},
+  {id:'l287',  num:'287',  name:'Fresco #287',   addr:'14655 SW 104th St',       city:'Miami',        state:'FL', lat:25.6864, lng:-80.3837, type:'store',   banner:'fresco', contact:'Luis Rodriguez',      phone:'305-388-1518'},
+  {id:'l292',  num:'292',  name:'Fresco #292',   addr:'1630 W 49th St',          city:'Hialeah',      state:'FL', lat:25.8887, lng:-80.3075, type:'store',   banner:'fresco', contact:'Maria Gonzalez',      phone:'305-822-7811'},
+  {id:'l353',  num:'353',  name:'Fresco #353',   addr:'9565 W Flagler St',       city:'Miami',        state:'FL', lat:25.7726, lng:-80.3394, type:'store',   banner:'fresco', contact:'Adrian Olmo',         phone:'305-221-0640'},
+  {id:'l359',  num:'359',  name:'Fresco #359',   addr:'7480 SW 117th Ave',       city:'Miami',        state:'FL', lat:25.7060, lng:-80.3625, type:'store',   banner:'fresco', contact:'Norman Torres',       phone:'305-274-7563'},
+  {id:'l361',  num:'361',  name:'Fresco #361',   addr:'15050 SW 72nd St',        city:'Miami',        state:'FL', lat:25.7004, lng:-80.3871, type:'store',   banner:'fresco', contact:'Salvador Vanegas',    phone:'305-385-0814'},
+  {id:'l366',  num:'366',  name:'Fresco #366',   addr:'3701 NW 7th St',          city:'Miami',        state:'FL', lat:25.7745, lng:-80.2398, type:'store',   banner:'fresco', contact:'Henner Herrera',      phone:'305-541-8688'},
+  {id:'l384',  num:'384',  name:'Fresco #384',   addr:'12107 SW 152nd St',       city:'Miami',        state:'FL', lat:25.6267, lng:-80.3618, type:'store',   banner:'fresco', contact:'Daimara Ibarra',      phone:'305-232-4013'},
+  {id:'l385',  num:'385',  name:'Fresco #385',   addr:'27359 S Dixie Hwy',       city:'Homestead',    state:'FL', lat:25.5022, lng:-80.4237, type:'store',   banner:'fresco', contact:'Andail Chung',        phone:'305-248-0660'},
+  {id:'l387',  num:'387',  name:'Fresco #387',   addr:'18801 SW 117th Ave',      city:'Miami',        state:'FL', lat:25.5962, lng:-80.3583, type:'store',   banner:'fresco', contact:'Ernesto Tano',        phone:'305-252-6837'},
+  {id:'l388',  num:'388',  name:'Fresco #388',   addr:'18300 SW 137th Ave',      city:'Miami',        state:'FL', lat:25.6056, lng:-80.3870, type:'store',   banner:'fresco', contact:'Maximo Cintado',      phone:'305-234-3929'},
+  {id:'l697',  num:'697',  name:'Fresco #697',   addr:'8424 Sheldon Rd',         city:'Tampa',        state:'FL', lat:28.0052, lng:-82.5608, type:'store',   banner:'fresco', contact:'Jairo Villavicencio', phone:'813-884-6819'},
+  {id:'l745',  num:'745',  name:'Fresco #745',   addr:'1145 Homestead Rd N',     city:'Lehigh Acres', state:'FL', lat:26.6212, lng:-81.6340, type:'store',   banner:'fresco', contact:'Colleen Tallmadge',   phone:'239-368-6001'},
+  {id:'l1717', num:'1717', name:'Fresco #1717',  addr:'7851 Palm River Rd',      city:'Tampa',        state:'FL', lat:27.9357, lng:-82.4075, type:'store',   banner:'fresco', contact:'Josh Newberry',       phone:'813-620-1043'},
+  {id:'l2450', num:'2450', name:'Fresco #2450',  addr:'4056 N Armenia Ave #101', city:'Tampa',        state:'FL', lat:27.9698, lng:-82.4883, type:'store',   banner:'fresco', contact:'Luis Estrabo',        phone:'813-876-3280'},
+  // ── FRESCO Liquor ──
+  {id:'l244L', num:'244L', name:'Fresco #244L',  addr:'1211 E 10th Ave',         city:'Hialeah',      state:'FL', lat:25.8574, lng:-80.2680, type:'liquor',  banner:'fresco', contact:'TBD',                 phone:'TBD'},
+  {id:'l303L', num:'303L', name:'Fresco #303L',  addr:'539 W 49th St',           city:'Hialeah',      state:'FL', lat:25.8893, lng:-80.3013, type:'liquor',  banner:'fresco', contact:'Licet Martin',        phone:'305-556-0256'},
+  {id:'l293L', num:'293L', name:'Fresco #293L',  addr:'1640 W 49th St',          city:'Hialeah',      state:'FL', lat:25.8889, lng:-80.3073, type:'liquor',  banner:'fresco', contact:'Maria Gonzalez',      phone:'305-822-7740'},
+  {id:'l369L', num:'369L', name:'Fresco #369L',  addr:'3807 NW 7th St',          city:'Miami',        state:'FL', lat:25.7747, lng:-80.2406, type:'liquor',  banner:'fresco', contact:'Henner Herrera',      phone:'305-817-5525'},
+  {id:'l393L', num:'393L', name:'Fresco #393L',  addr:'12095 SW 152nd St',       city:'Miami',        state:'FL', lat:25.6265, lng:-80.3616, type:'liquor',  banner:'fresco', contact:'Daimara Ibarra',      phone:'305-254-8928'},
+  {id:'l389L', num:'389L', name:'Fresco #389L',  addr:'18302 SW 137th Ave',      city:'Miami',        state:'FL', lat:25.6058, lng:-80.3868, type:'liquor',  banner:'fresco', contact:'Maximo Cintado',      phone:'305-234-0265'},
+  {id:'l2451L',num:'2451L',name:'Fresco #2451L', addr:'4056 N Armenia Ave',      city:'Tampa',        state:'FL', lat:27.9700, lng:-82.4881, type:'liquor',  banner:'fresco', contact:'Luis Estrabo',        phone:'813-876-2008'},
+  // ── SEDANOS (35 stores — real CSV data) ──
+  {id:'s1',  num:'S-1',  name:'Sedanos #1',  addr:'840 E 41st St',            city:'Hialeah',         state:'FL', lat:25.8440, lng:-80.2698, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 696-0928'},
+  {id:'s4',  num:'S-4',  name:'Sedanos #4',  addr:'6709 W Flagler St',        city:'Miami',           state:'FL', lat:25.7734, lng:-80.3110, type:'store', banner:'sedanos', area:'West Miami',       phone:'(305) 266-6722'},
+  {id:'s5',  num:'S-5',  name:'Sedanos #5',  addr:'9688 SW 24th St',          city:'Miami',           state:'FL', lat:25.7552, lng:-80.3396, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 221-8351'},
+  {id:'s7',  num:'S-7',  name:'Sedanos #7',  addr:'4803 SW 8th St',           city:'Coral Gables',    state:'FL', lat:25.7666, lng:-80.2750, type:'store', banner:'sedanos', area:'Coral Gables',     phone:'(305) 446-5872'},
+  {id:'s8',  num:'S-8',  name:'Sedanos #8',  addr:'3950 W 12th Ave',          city:'Hialeah',         state:'FL', lat:25.8502, lng:-80.3074, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 556-6477'},
+  {id:'s9',  num:'S-9',  name:'Sedanos #9',  addr:'4040 E 4th Ave',           city:'Hialeah',         state:'FL', lat:25.8534, lng:-80.2677, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 825-1725'},
+  {id:'s10', num:'S-10', name:'Sedanos #10', addr:'1690 W 68th St',           city:'Hialeah',         state:'FL', lat:25.9007, lng:-80.3054, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 556-5201'},
+  {id:'s11', num:'S-11', name:'Sedanos #11', addr:'950 E 4th Ave',            city:'Hialeah',         state:'FL', lat:25.8533, lng:-80.2716, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 884-0032'},
+  {id:'s14', num:'S-14', name:'Sedanos #14', addr:'1263 W Flagler St',        city:'Miami',           state:'FL', lat:25.7741, lng:-80.2267, type:'store', banner:'sedanos', area:'Little Havana',    phone:'(305) 324-1687'},
+  {id:'s15', num:'S-15', name:'Sedanos #15', addr:'13659 SW 26th St',         city:'Miami',           state:'FL', lat:25.7606, lng:-80.3902, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 227-1140'},
+  {id:'s16', num:'S-16', name:'Sedanos #16', addr:'3925 Palm Ave',            city:'Hialeah',         state:'FL', lat:25.8604, lng:-80.3108, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 409-7897'},
+  {id:'s17', num:'S-17', name:'Sedanos #17', addr:'10720 W Flagler St',       city:'Miami',           state:'FL', lat:25.7729, lng:-80.3792, type:'store', banner:'sedanos', area:'Miami',            phone:'(305) 554-8889'},
+  {id:'s18', num:'S-18', name:'Sedanos #18', addr:'12175 SW 26th St',         city:'Miami',           state:'FL', lat:25.7608, lng:-80.3673, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 559-5221'},
+  {id:'s20', num:'S-20', name:'Sedanos #20', addr:'6430 NW 186th St',         city:'Miami Gardens',   state:'FL', lat:25.9357, lng:-80.2985, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(305) 558-5073'},
+  {id:'s21', num:'S-21', name:'Sedanos #21', addr:'13794 SW 152nd St',        city:'Miami',           state:'FL', lat:25.6270, lng:-80.3918, type:'store', banner:'sedanos', area:'West Kendall',     phone:'(305) 255-3386'},
+  {id:'s22', num:'S-22', name:'Sedanos #22', addr:'5360 W 16th Ave',          city:'Hialeah',         state:'FL', lat:25.8629, lng:-80.3170, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 828-1060'},
+  {id:'s23', num:'S-23', name:'Sedanos #23', addr:'2425 SW 8th St',           city:'Miami',           state:'FL', lat:25.7671, lng:-80.2387, type:'store', banner:'sedanos', area:'Little Havana',    phone:''},
+  {id:'s24', num:'S-24', name:'Sedanos #24', addr:'2325 N State Road 7',      city:'Hollywood',       state:'FL', lat:26.0059, lng:-80.2220, type:'store', banner:'sedanos', area:'Hollywood',        phone:'(954) 986-9281'},
+  {id:'s26', num:'S-26', name:'Sedanos #26', addr:'2301 W 52nd St',           city:'Hialeah',         state:'FL', lat:25.8932, lng:-80.3131, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 824-9954'},
+  {id:'s27', num:'S-27', name:'Sedanos #27', addr:'10333 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0068, lng:-80.2980, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 450-0793'},
+  {id:'s28', num:'S-28', name:'Sedanos #28', addr:'3140 W 76th St',           city:'Hialeah',         state:'FL', lat:25.9122, lng:-80.3201, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 621-8400', sameAsOffice:true},
+  {id:'s29', num:'S-29', name:'Sedanos #29', addr:'16255 SW 88th St',         city:'Miami',           state:'FL', lat:25.6929, lng:-80.3706, type:'store', banner:'sedanos', area:'West Kendall',     phone:'(305) 385-2966'},
+  {id:'s31', num:'S-31', name:'Sedanos #31', addr:'831 NE 8th St',            city:'Homestead',       state:'FL', lat:25.4738, lng:-80.4691, type:'store', banner:'sedanos', area:'Homestead',        phone:'(305) 245-1405'},
+  {id:'s32', num:'S-32', name:'Sedanos #32', addr:'14655 SW 56th St',         city:'Miami',           state:'FL', lat:25.7302, lng:-80.3867, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 220-7313'},
+  {id:'s33', num:'S-33', name:'Sedanos #33', addr:'10780 NW 58th St',         city:'Doral',           state:'FL', lat:25.8253, lng:-80.3550, type:'store', banner:'sedanos', area:'Doral',            phone:'(305) 716-2884'},
+  {id:'s34', num:'S-34', name:'Sedanos #34', addr:'17171 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0072, lng:-80.3461, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 499-7815'},
+  {id:'s35', num:'S-35', name:'Sedanos #35', addr:'7208 Southgate Blvd',      city:'North Lauderdale',state:'FL', lat:26.0668, lng:-80.2156, type:'store', banner:'sedanos', area:'North Lauderdale', phone:'(954) 720-4622'},
+  {id:'s36', num:'S-36', name:'Sedanos #36', addr:'18600 NW 87th Ave',        city:'Miami Gardens',   state:'FL', lat:25.9319, lng:-80.3496, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(786) 364-4120', nearHQ:true},
+  {id:'s37', num:'S-37', name:'Sedanos #37', addr:'14524 SW 8th St',          city:'Miami',           state:'FL', lat:25.7622, lng:-80.3987, type:'store', banner:'sedanos', area:'West Dade',        phone:'(786) 364-9760'},
+  {id:'s38', num:'S-38', name:'Sedanos #38', addr:'8601 Bird Rd',             city:'Miami',           state:'FL', lat:25.7478, lng:-80.3268, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 403-8010'},
+  {id:'s39', num:'S-39', name:'Sedanos #39', addr:'1100 N John Young Pkwy',   city:'Kissimmee',       state:'FL', lat:28.2953, lng:-81.4200, type:'store', banner:'sedanos', area:'Kissimmee',        phone:'(407) 279-4070'},
+  {id:'s40', num:'S-40', name:'Sedanos #40', addr:'12981 S Orange Blossom Trl',city:'Orlando',        state:'FL', lat:28.3812, lng:-81.4075, type:'store', banner:'sedanos', area:'Orlando',          phone:'(407) 608-6840'},
+  {id:'s41', num:'S-41', name:'Sedanos #41', addr:'5660 Curry Ford Rd',       city:'Orlando',         state:'FL', lat:28.5162, lng:-81.3303, type:'store', banner:'sedanos', area:'Orlando',          phone:''},
+  {id:'s42', num:'S-42', name:'Sedanos #42', addr:'3801 W Flagler St',        city:'Miami',           state:'FL', lat:25.7745, lng:-80.2550, type:'store', banner:'sedanos', area:'Miami',            phone:'(786) 502-3420'},
+  {id:'s43', num:'S-43', name:'Sedanos #43', addr:'1170 W 49th St',           city:'Hialeah',         state:'FL', lat:25.8891, lng:-80.3074, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 364-4100'},
+  // ── Offices ──
+  {id:'hq',   num:'HQ',  name:'Headquarters',      addr:'18610 NW 87th Ave #300', city:'Hialeah', state:'FL', lat:25.9309, lng:-80.3496, type:'office', banner:'office', contact:'Main Office', phone:'305-824-1034'},
+  {id:'off2', num:'W76', name:'Office — W 76th St', addr:'3140 W 76th St',         city:'Hialeah', state:'FL', lat:25.9122, lng:-80.3201, type:'office', banner:'office', contact:'',           phone:''},
+];
+
+// ─────────────────────────────────────────────────────────
+// BANNER VISIBILITY STATE
+// ─────────────────────────────────────────────────────────
+let activeBanner = 'fresco'; // 'fresco' | 'sedanos' | 'both'
+let selA = null, selB = null;
+let markers = {};
+let routeLines = [];
+let map;
+
+// ─────────────────────────────────────────────────────────
+// MAP INIT
+// ─────────────────────────────────────────────────────────
+function init() {
+  map = L.map('map', {center:[25.80,-80.31], zoom:11, zoomControl:true});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution:'&copy; OpenStreetMap &copy; CARTO', subdomains:'abcd', maxZoom:20
+  }).addTo(map);
+
+  LOCS.forEach(loc => {
+    const m = makeMarker(loc);
+    markers[loc.id] = m;
+    if (isVisible(loc)) m.addTo(map);
+  });
+
+  map.on('moveend zoomend', updateOOP);
+  updateOOP();
+  buildList();
+  updateCounts();
+
+  // Hide tip after 5s
+  setTimeout(() => document.getElementById('map-tip').classList.add('hide'), 5000);
+}
+
+// ─────────────────────────────────────────────────────────
+// VISIBILITY
+// ─────────────────────────────────────────────────────────
+function isVisible(loc) {
+  if (loc.type === 'office') return true;
+  if (activeBanner === 'both') return true;
+  return loc.banner === activeBanner;
+}
+
+function setBanner(b) {
+  activeBanner = b;
+  // Update toggle UI
+  ['fresco','sedanos','both'].forEach(v => {
+    const el = document.getElementById(`btog-${v}`);
+    el.className = 'btog' + (v===b ? ` active-${v}` : '');
+  });
+  // Update markers on map
+  LOCS.forEach(loc => {
+    const m = markers[loc.id];
+    if (!m) return;
+    if (isVisible(loc)) { if (!map.hasLayer(m)) m.addTo(map); }
+    else { if (map.hasLayer(m)) map.removeLayer(m); }
+  });
+  // Update list
+  updateListVisiblity();
+  updateCounts();
+  updateOOP();
+  // Show/hide sedanos legend
+  document.getElementById('leg-sedanos').style.display = (b==='fresco') ? 'none' : 'flex';
+}
+
+function updateCounts() {
+  const fresco = LOCS.filter(l => l.banner==='fresco').length;
+  const sedanos = LOCS.filter(l => l.banner==='sedanos').length;
+  const vis = LOCS.filter(isVisible).length;
+  document.getElementById('count-fresco').textContent = fresco;
+  document.getElementById('count-sedanos').textContent = sedanos;
+  document.getElementById('count-both').textContent = fresco + sedanos;
+  document.getElementById('vis-count').textContent = vis;
+}
+
+// ─────────────────────────────────────────────────────────
+// MARKERS
+// ─────────────────────────────────────────────────────────
+function markerSVG(loc, isA, isB) {
+  const isOff = loc.type === 'office';
+  const isSed = loc.banner === 'sedanos';
+  const fill = isA ? '#16a34a' : isB ? '#2563eb'
+    : isSed ? '#dc2626'
+    : loc.type === 'liquor' ? '#d97706'
+    : loc.type === 'office' ? '#475569'
+    : '#FFD600';  // Fresco store = yellow
+  const stroke = isA ? '#4ade80' : isB ? '#60a5fa'
+    : isSed ? '#991b1b'
+    : loc.type === 'liquor' ? '#b45309'
+    : loc.type === 'office' ? '#334155'
+    : '#d4b800';  // Fresco store stroke
+  const sw = (isA || isB) ? 2.5 : 1.5;
+  const label = loc.num;
+  const fs = label.length >= 5 ? 6 : label.length >= 4 ? 7 : label.length === 3 ? 8.5 : 10;
+
+  if (isOff) {
+    return `<svg width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="3" width="36" height="36" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+      ${isA||isB ? `<rect x="1" y="1" width="40" height="40" rx="11" fill="none" stroke="${stroke}" stroke-width="2.5"/>` : ''}
+      <rect x="12" y="15" width="18" height="15" rx="1.5" fill="rgba(255,255,255,.25)"/>
+      <rect x="14" y="18" width="4" height="4" rx=".5" fill="#fff" opacity=".8"/>
+      <rect x="20" y="18" width="4" height="4" rx=".5" fill="#fff" opacity=".8"/>
+      <rect x="14" y="24" width="4" height="3" rx=".5" fill="#fff" opacity=".8"/>
+      <rect x="19" y="24" width="5" height="6" rx=".5" fill="#fff" opacity=".8"/>
+      <rect x="10" y="14" width="22" height="3" rx="1" fill="rgba(255,255,255,.2)"/>
+    </svg>`;
+  }
+  return `<svg width="38" height="52" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+    <path d="M19 1.5C9.6 1.5 2 9.1 2 18.5c0 13.5 17 32 17 32s17-18.5 17-32C36 9.1 28.4 1.5 19 1.5z"
+      fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+    <circle cx="19" cy="18.5" r="10.5" fill="rgba(255,255,255,.18)"/>
+    ${isA||isB ? `<circle cx="19" cy="18.5" r="14" fill="none" stroke="${stroke}" stroke-width="2" opacity=".5"/>` : ''}
+    <text x="19" y="22.5" text-anchor="middle" dominant-baseline="middle"
+      font-family="Nunito,sans-serif" font-size="${fs}" font-weight="900" fill="#fff"
+      letter-spacing="-0.3">${label}</text>
+    ${loc.placeholder ? `<circle cx="29" cy="8" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+    <text x="29" y="11.5" text-anchor="middle" font-family="Nunito" font-size="7" font-weight="900" fill="#fff">!</text>` : ''}
+  </svg>`;
+}
+
+function makeIcon(loc, isA, isB) {
+  const isOff = loc.type === 'office';
+  const size   = isOff ? [42,42] : [38,52];
+  const anchor = isOff ? [21,21] : [19,52];
+  return L.divIcon({html:markerSVG(loc,isA,isB), className:'', iconSize:size, iconAnchor:anchor, popupAnchor:[0, isOff?-22:-52]});
+}
+
+function makeMarker(loc) {
+  const m = L.marker([loc.lat,loc.lng], {icon:makeIcon(loc,false,false)});
+  m.on('click', () => handleClick(loc.id));
+  m.bindPopup(() => popupContent(loc), {maxWidth:240});
+  return m;
+}
+function refreshIcon(id) {
+  const loc = LOCS.find(l=>l.id===id);
+  if(loc) markers[id].setIcon(makeIcon(loc, selA?.id===id, selB?.id===id));
+}
+
+// ─────────────────────────────────────────────────────────
+// POPUP
+// ─────────────────────────────────────────────────────────
+function popupContent(loc) {
+  const typeLabel = loc.banner==='sedanos' ? `Sedanos${loc.area ? ' — '+loc.area : ''}`
+    : loc.type==='store' ? 'Fresco' : loc.type==='liquor' ? 'Fresco Liquor' : 'Office';
+  const ptClass = loc.banner==='sedanos' ? 'pt-sedanos'
+    : loc.type==='store' ? 'pt-fresco-store' : loc.type==='liquor' ? 'pt-fresco-liquor' : 'pt-office';
+
+  const isA = selA?.id===loc.id, isB = selB?.id===loc.id;
+  const btnA = isA ? `<button class="pop-btn dis">✓ Origin</button>`
+    : `<button class="pop-btn ob" onclick="handleClick('${loc.id}','A')">Set Origin</button>`;
+  const btnB = isB ? `<button class="pop-btn dis">✓ Dest.</button>`
+    : `<button class="pop-btn od" onclick="handleClick('${loc.id}','B')">Set Dest.</button>`;
+
+  const noteHQ = loc.nearHQ ? `<div style="font-size:10px;background:#fef9c3;border:1.5px solid #fde047;border-radius:7px;padding:5px 8px;color:#713f12;font-weight:600;margin-bottom:6px">📍 Adjacent to SMRT HQ building</div>` : '';
+  const noteOff = loc.sameAsOffice ? `<div style="font-size:10px;background:#fef9c3;border:1.5px solid #fde047;border-radius:7px;padding:5px 8px;color:#713f12;font-weight:600;margin-bottom:6px">🏢 Same address as Office W-76</div>` : '';
+  const contact = (loc.contact && loc.contact!=='TBD') ? `<div class="popup-contact">👤 ${loc.contact}</div>` : '';
+  const phone   = (loc.phone && loc.phone!=='TBD' && loc.phone) ? `<div class="popup-contact">📞 ${loc.phone}</div>` : '';
+
+  return `<div class="popup-body">
+    <span class="popup-banner-tag ${ptClass}">${typeLabel}</span>
+    ${noteHQ}${noteOff}
+    <div class="popup-name">${loc.name}</div>
+    <div class="popup-addr">${loc.addr}<br>${loc.city}, ${loc.state}</div>
+    ${contact}${phone}
+    <div class="popup-actions">${btnA}${btnB}</div>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────────────────
+// SELECTION + ROUTING
+// ─────────────────────────────────────────────────────────
+function handleClick(id, force) {
+  const loc = LOCS.find(l=>l.id===id);
+  if (!loc) return;
+
+  if (force==='A') {
+    const old=selA; selA=loc;
+    if(old) refreshIcon(old.id);
+    refreshIcon(id); markers[id].closePopup();
+    if(selB) calcRoute();
+    updateSelUI(); updateListHighlight(); return;
+  }
+  if (force==='B') {
+    const old=selB; selB=loc;
+    if(old) refreshIcon(old.id);
+    refreshIcon(id); markers[id].closePopup();
+    if(selA) calcRoute();
+    updateSelUI(); updateListHighlight(); return;
+  }
+  // Tap cycle
+  if (selA?.id===id || selB?.id===id) { clearSel(); return; }
+  if (!selA) { selA=loc; refreshIcon(id); markers[id].closePopup(); updateSelUI(); updateListHighlight(); return; }
+  if (!selB) { selB=loc; refreshIcon(id); markers[id].closePopup(); updateSelUI(); updateListHighlight(); calcRoute(); return; }
+  const old=selA; selA=loc;
+  refreshIcon(old.id); refreshIcon(id); markers[id].closePopup();
+  updateSelUI(); updateListHighlight(); calcRoute();
+}
+window.handleClick = handleClick;
+
+function clearSel() {
+  const a=selA,b=selB; selA=null; selB=null;
+  if(a) refreshIcon(a.id); if(b) refreshIcon(b.id);
+  clearRouteLines();
+  document.getElementById('route-result').classList.remove('show');
+  document.getElementById('loading-route').classList.remove('show');
+  updateSelUI(); updateListHighlight();
+}
+window.clearSel = clearSel;
+
+function clearRouteLines() {
+  routeLines.forEach(l => map.removeLayer(l)); routeLines=[];
+}
+
+function updateSelUI() {
+  const sa=document.getElementById('slot-a'), sb=document.getElementById('slot-b');
+  const na=document.getElementById('slot-a-name'), nb=document.getElementById('slot-b-name');
+  sa.className='sel-slot slot-a'+(selA?' filled':'');
+  sb.className='sel-slot slot-b'+(selB?' filled':(!selB&&selA?' waiting':''));
+  na.className='slot-name'+(selA?' filled':'');
+  nb.className='slot-name'+(selB?' filled':'');
+  na.textContent=selA ? `${selA.name} · ${selA.city}` : 'Pick a store';
+  nb.textContent=selB ? `${selB.name} · ${selB.city}` : (selA ? '→ Pick destination' : 'Pick a store');
+}
+
+// ─────────────────────────────────────────────────────────
+// ROUTE CALCULATION — Google Directions API (real traffic)
+// ─────────────────────────────────────────────────────────
+const GMAPS_KEY = 'AIzaSyAsEci-SSFjGTD60rahMAxXfP-nxypjYzk';
+
+function fmt(sec) {
+  const m = Math.round(sec / 60);
+  if (m < 60) return {val:`${m}`, unit:' min'};
+  const h = Math.floor(m/60), r = m % 60;
+  return {val:`${h}h ${r}m`, unit:''};
+}
+
+// Decode Google's encoded polyline into [lat,lng] array
+function decodePoly(encoded) {
+  const pts = []; let i=0, lat=0, lng=0;
+  while (i < encoded.length) {
+    let b, shift=0, result=0;
+    do { b=encoded.charCodeAt(i++)-63; result|=(b&0x1f)<<shift; shift+=5; } while(b>=0x20);
+    lat += (result&1)?~(result>>1):(result>>1);
+    shift=0; result=0;
+    do { b=encoded.charCodeAt(i++)-63; result|=(b&0x1f)<<shift; shift+=5; } while(b>=0x20);
+    lng += (result&1)?~(result>>1):(result>>1);
+    pts.push([lat/1e5, lng/1e5]);
+  }
+  return pts;
+}
+
+async function getGoogleRoute(optimistic) {
+  // departure_time: optimistic = midnight tonight (low traffic), pessimistic = next weekday 5pm rush
+  const now = new Date();
+  let depTime;
+  if (optimistic) {
+    // 2am tonight — free flow
+    const d = new Date(now); d.setHours(2,0,0,0);
+    if (d < now) d.setDate(d.getDate()+1);
+    depTime = Math.floor(d.getTime()/1000);
+  } else {
+    // Next weekday 5:30pm — peak rush
+    const d = new Date(now); d.setHours(17,30,0,0);
+    if (d < now || d.getDay()===0 || d.getDay()===6) {
+      d.setDate(d.getDate() + ((1 + 7 - d.getDay()) % 7 || 7));
+      d.setHours(17,30,0,0);
+    }
+    depTime = Math.floor(d.getTime()/1000);
+  }
+
+  const origin = `${selA.lat},${selA.lng}`;
+  const dest   = `${selB.lat},${selB.lng}`;
+  const model  = optimistic ? 'optimistic' : 'pessimistic';
+  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${dest}&departure_time=${depTime}&traffic_model=${model}&key=${GMAPS_KEY}`;
+
+  const resp = await fetch(url);
+  const data = await resp.json();
+  if (data.status !== 'OK' || !data.routes?.length) throw new Error(data.status);
+  return data.routes[0];
+}
+
+async function calcRoute() {
+  if (!selA || !selB) return;
+  document.getElementById('loading-route').classList.add('show');
+  document.getElementById('route-result').classList.remove('show');
+  clearRouteLines();
+
+  try {
+    // Fetch both optimistic (no traffic) and pessimistic (rush hour) in parallel
+    const [fastRoute, slowRoute] = await Promise.all([
+      getGoogleRoute(true),
+      getGoogleRoute(false)
+    ]);
+
+    const fastLeg  = fastRoute.legs[0];
+    const slowLeg  = slowRoute.legs[0];
+
+    // Duration: use duration_in_traffic if available, else duration
+    const fastSecs = (fastLeg.duration_in_traffic || fastLeg.duration).value;
+    const slowSecs = (slowLeg.duration_in_traffic || slowLeg.duration).value;
+    const distMi   = (fastLeg.distance.value / 1609.34).toFixed(1);
+    const delaySec = slowSecs - fastSecs;
+
+    // Draw route from fast (optimistic) polyline
+    const pts = decodePoly(fastRoute.overview_polyline.points);
+    const base = L.polyline(pts, {color:'#93c5fd', weight:7, opacity:.5}).addTo(map);
+    const line = L.polyline(pts, {color:'#2563eb', weight:4, opacity:.9}).addTo(map);
+    routeLines = [base, line];
+    map.fitBounds(L.polyline(pts).getBounds(), {paddingTopLeft:[20,20], paddingBottomRight:[40,40]});
+
+    const fast  = fmt(fastSecs);
+    const slow  = fmt(slowSecs);
+    const delay = fmt(delaySec);
+
+    document.getElementById('t-fast').innerHTML = `${fast.val}<span class="tc-unit">${fast.unit}</span>`;
+    document.getElementById('t-slow').innerHTML = `${slow.val}<span class="tc-unit">${slow.unit}</span>`;
+    document.getElementById('r-dist').textContent  = `${distMi} mi`;
+    document.getElementById('r-delay').textContent = delaySec > 60 ? `+${delay.val}${delay.unit}` : '< 1 min';
+    document.getElementById('traffic-note').textContent =
+      `🟢 Live data via Google Maps. Best case = 2am off-peak. Worst case = weekday 5:30pm rush hour.`;
+
+    document.getElementById('loading-route').classList.remove('show');
+    document.getElementById('route-result').classList.add('show');
+    setTimeout(updateOOP, 300);
+
+  } catch(e) {
+    // Fallback to OSRM if Google fails (e.g. key restricted, quota)
+    console.warn('Google Directions failed, falling back to OSRM:', e.message);
+    await calcRouteFallback();
+  }
+}
+
+async function calcRouteFallback() {
+  const url = `https://router.project-osrm.org/route/v1/driving/`+
+    `${selA.lng},${selA.lat};${selB.lng},${selB.lat}?overview=full&geometries=geojson`;
+  try {
+    const r = await fetch(url), d = await r.json();
+    if (d.code !== 'Ok' || !d.routes?.length) throw new Error('no route');
+    const route = d.routes[0];
+    const secs  = route.duration;
+    const mi    = (route.distance / 1609.34).toFixed(1);
+    const mults = {Tampa:1.65, default:1.85};
+    const isTampa = selA.city==='Tampa' && selB.city==='Tampa';
+    const m = isTampa ? 1.65 : 1.85;
+    const fast  = fmt(secs);
+    const slow  = fmt(secs * m);
+    const delay = fmt(secs * (m-1));
+    const base = L.geoJSON(route.geometry,{style:{color:'#93c5fd',weight:7,opacity:.5}}).addTo(map);
+    const line = L.geoJSON(route.geometry,{style:{color:'#2563eb',weight:4,opacity:.9}}).addTo(map);
+    routeLines=[base,line];
+    map.fitBounds(L.geoJSON(route.geometry).getBounds(),{paddingTopLeft:[20,20],paddingBottomRight:[40,40]});
+    document.getElementById('t-fast').innerHTML=`${fast.val}<span class="tc-unit">${fast.unit}</span>`;
+    document.getElementById('t-slow').innerHTML=`${slow.val}<span class="tc-unit">${slow.unit}</span>`;
+    document.getElementById('r-dist').textContent=`${mi} mi`;
+    document.getElementById('r-delay').textContent=`+${delay.val}${delay.unit||' min'}`;
+    document.getElementById('traffic-note').textContent=`⚠️ Estimated traffic (Google API unavailable). Best case = free flow, worst case = rush hour multiplier.`;
+    document.getElementById('loading-route').classList.remove('show');
+    document.getElementById('route-result').classList.add('show');
+    setTimeout(updateOOP,300);
+  } catch(e2) {
+    document.getElementById('loading-route').classList.remove('show');
+    document.getElementById('traffic-note').textContent='Route unavailable. Check your connection.';
+    document.getElementById('route-result').classList.add('show');
+  }
+}
+
+// ─────────────────────────────────────────────────────────
+// OOP BADGES
+// ─────────────────────────────────────────────────────────
+function updateOOP() {
+  const b=map.getBounds();
+  const tampaVis  =LOCS.filter(l=>l.city==='Tampa'&&isVisible(l));
+  const lehighVis =LOCS.filter(l=>l.city==='Lehigh Acres'&&isVisible(l));
+  const orlandoVis=LOCS.filter(l=>(l.city==='Orlando'||l.city==='Kissimmee')&&isVisible(l));
+  const tampaOOP  =tampaVis.length>0  &&!tampaVis.some(l=>b.contains([l.lat,l.lng]));
+  const lehighOOP =lehighVis.length>0 &&!lehighVis.some(l=>b.contains([l.lat,l.lng]));
+  const orlandoOOP=orlandoVis.length>0&&!orlandoVis.some(l=>b.contains([l.lat,l.lng]));
+  document.getElementById('oop-tampa').style.display  =tampaOOP   ?'flex':'none';
+  document.getElementById('oop-lehigh').style.display =lehighOOP  ?'flex':'none';
+  document.getElementById('oop-orlando').style.display=orlandoOOP ?'flex':'none';
+}
+
+function flyTo(region) {
+  if(region==='tampa')   map.flyTo([27.97,-82.52], 11,{duration:1.5});
+  if(region==='lehigh')  map.flyTo([26.62,-81.63], 13,{duration:1.5});
+  if(region==='orlando') map.flyTo([28.40,-81.38], 10,{duration:1.5});
+}
+window.flyTo=flyTo;
+
+// ─────────────────────────────────────────────────────────
+// SIDEBAR LIST
+// ─────────────────────────────────────────────────────────
+const GROUPS=[
+  {label:'Hialeah',        filter:l=>l.city==='Hialeah'&&l.type!=='office'},
+  {label:'Miami',          filter:l=>l.city==='Miami'},
+  {label:'Coral Gables',   filter:l=>l.city==='Coral Gables'},
+  {label:'Doral',          filter:l=>l.city==='Doral'},
+  {label:'Miami Gardens',  filter:l=>l.city==='Miami Gardens'},
+  {label:'Hollywood',      filter:l=>l.city==='Hollywood'},
+  {label:'Pembroke Pines', filter:l=>l.city==='Pembroke Pines'},
+  {label:'N. Lauderdale',  filter:l=>l.city==='North Lauderdale'},
+  {label:'Homestead',      filter:l=>l.city==='Homestead'},
+  {label:'Tampa',          filter:l=>l.city==='Tampa'},
+  {label:'Lehigh Acres',   filter:l=>l.city==='Lehigh Acres'},
+  {label:'Orlando',        filter:l=>l.city==='Orlando'},
+  {label:'Kissimmee',      filter:l=>l.city==='Kissimmee'},
+  {label:'Offices',        filter:l=>l.type==='office'},
+];
+
+function buildList() {
+  const list=document.getElementById('loc-list');
+  list.innerHTML='';
+  GROUPS.forEach(g => {
+    const items=LOCS.filter(g.filter);
+    if(!items.length) return;
+    const hdr=document.createElement('div');
+    hdr.className='grp-hdr'; hdr.textContent=g.label; list.appendChild(hdr);
+    items.forEach(loc => {
+      const div=document.createElement('div');
+      const bClass = loc.type==='office' ? 'banner-office' : `banner-${loc.banner}`;
+      div.className=`loc-item ${bClass}`;
+      div.id=`li-${loc.id}`;
+      const badgeClass = loc.banner==='sedanos' ? 'lb-sedanos'
+        : loc.type==='liquor' ? 'lb-liquor'
+        : loc.type==='office' ? 'lb-office' : 'lb-store';
+      const ph = loc.placeholder ? ' <span style="font-size:9px;color:#f59e0b">⚠</span>' : '';
+      div.innerHTML=`<div class="loc-badge ${badgeClass}">${loc.num}</div>
+        <div class="li-info">
+          <div class="li-name">${loc.name}${ph}</div>
+          <div class="li-addr">${loc.addr}</div>
+        </div>`;
+      div.addEventListener('click',()=>{
+        handleClick(loc.id);
+        map.setView([loc.lat,loc.lng],Math.max(map.getZoom(),14));
+        markers[loc.id].openPopup();
+      });
+      list.appendChild(div);
+    });
+  });
+  updateListVisiblity();
+}
+
+function updateListVisiblity() {
+  LOCS.forEach(loc => {
+    const el=document.getElementById(`li-${loc.id}`); if(!el) return;
+    el.style.display = isVisible(loc) ? 'flex' : 'none';
+  });
+}
+
+function updateListHighlight() {
+  LOCS.forEach(loc => {
+    const el=document.getElementById(`li-${loc.id}`); if(!el) return;
+    el.classList.remove('hi-a','hi-b');
+    if(selA?.id===loc.id) el.classList.add('hi-a');
+    if(selB?.id===loc.id) el.classList.add('hi-b');
+  });
+}
+
+function filterList(q) {
+  const term=q.toLowerCase();
+  LOCS.forEach(loc => {
+    const el=document.getElementById(`li-${loc.id}`); if(!el) return;
+    if(!isVisible(loc)){el.style.display='none';return;}
+    const match=!term||loc.name.toLowerCase().includes(term)||loc.addr.toLowerCase().includes(term)||loc.city.toLowerCase().includes(term);
+    el.style.display=match?'flex':'none';
+  });
+}
+window.filterList=filterList;
+
+// ─────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', init);
+// Hide sedanos legend initially
+window.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('leg-sedanos').style.display='none';
+});
+</script>
+</body>
+</html>
