@@ -788,34 +788,49 @@ function decodePoly(encoded) {
   return pts;
 }
 
-async function getGoogleRoute(optimistic) {
-  // departure_time: optimistic = midnight tonight (low traffic), pessimistic = next weekday 5pm rush
+function getGoogleRoute(optimistic) {
+  // departure_time: optimistic = 2am tonight (free flow), pessimistic = next weekday 5:30pm rush
   const now = new Date();
   let depTime;
   if (optimistic) {
-    // 2am tonight — free flow
     const d = new Date(now); d.setHours(2,0,0,0);
     if (d < now) d.setDate(d.getDate()+1);
-    depTime = Math.floor(d.getTime()/1000);
+    depTime = d;
   } else {
-    // Next weekday 5:30pm — peak rush
     const d = new Date(now); d.setHours(17,30,0,0);
     if (d < now || d.getDay()===0 || d.getDay()===6) {
       d.setDate(d.getDate() + ((1 + 7 - d.getDay()) % 7 || 7));
       d.setHours(17,30,0,0);
     }
-    depTime = Math.floor(d.getTime()/1000);
+    depTime = d;
   }
 
-  const origin = `${selA.lat},${selA.lng}`;
-  const dest   = `${selB.lat},${selB.lng}`;
-  const model  = optimistic ? 'optimistic' : 'pessimistic';
-  const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${dest}&departure_time=${depTime}&traffic_model=${model}&key=${GMAPS_KEY}`;
-
-  const resp = await fetch(url);
-  const data = await resp.json();
-  if (data.status !== 'OK' || !data.routes?.length) throw new Error(data.status);
-  return data.routes[0];
+  return new Promise((resolve, reject) => {
+    const svc = new google.maps.DirectionsService();
+    svc.route({
+      origin: {lat: selA.lat, lng: selA.lng},
+      destination: {lat: selB.lat, lng: selB.lng},
+      travelMode: google.maps.TravelMode.DRIVING,
+      drivingOptions: {
+        departureTime: depTime,
+        trafficModel: optimistic
+          ? google.maps.TrafficModel.OPTIMISTIC
+          : google.maps.TrafficModel.PESSIMISTIC
+      }
+    }, (result, status) => {
+      if (status !== 'OK' || !result.routes?.length) return reject(new Error(status));
+      // Normalize to same shape the rest of the code expects
+      const leg = result.routes[0].legs[0];
+      resolve({
+        legs: [{
+          duration:            leg.duration,
+          duration_in_traffic: leg.duration_in_traffic,
+          distance:            leg.distance
+        }],
+        overview_polyline: { points: result.routes[0].overview_polyline }
+      });
+    });
+  });
 }
 
 async function calcRoute() {
