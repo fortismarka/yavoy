@@ -526,11 +526,9 @@ const LOCS = [
   {id:'s32', num:'S-32', name:'Sedanos #32', addr:'14655 SW 56th St',         city:'Miami',           state:'FL', lat:25.7156966, lng:-80.4303050, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 220-7313'},
   {id:'s33', num:'S-33', name:'Sedanos #33', addr:'10780 NW 58th St',         city:'Doral',           state:'FL', lat:25.8249731, lng:-80.3718571, type:'store', banner:'sedanos', area:'Doral',            phone:'(305) 716-2884'},
   {id:'s34', num:'S-34', name:'Sedanos #34', addr:'17171 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0090814, lng:-80.3753471, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 499-7815'},
-  {id:'s35', num:'S-35', name:'Sedanos #35', addr:'7208 Southgate Blvd',      city:'North Lauderdale',state:'FL', lat:26.2272358, lng:-80.2222845, type:'store', banner:'sedanos', area:'North Lauderdale', phone:'(954) 720-4622'},
   {id:'s36', num:'S-36', name:'Sedanos #36', addr:'18600 NW 87th Ave',        city:'Miami Gardens',   state:'FL', lat:25.9443947, lng:-80.3428511, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(786) 364-4120', nearHQ:true},
   {id:'s37', num:'S-37', name:'Sedanos #37', addr:'14524 SW 8th St',          city:'Miami',           state:'FL', lat:25.7598371, lng:-80.4304789, type:'store', banner:'sedanos', area:'West Dade',        phone:'(786) 364-9760'},
   {id:'s38', num:'S-38', name:'Sedanos #38', addr:'8601 Bird Rd',             city:'Miami',           state:'FL', lat:25.7344114, lng:-80.3339382, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 403-8010'},
-  {id:'s39', num:'S-39', name:'Sedanos #39', addr:'1100 N John Young Pkwy',   city:'Kissimmee',       state:'FL', lat:28.3022982, lng:-81.4173608, type:'store', banner:'sedanos', area:'Kissimmee',        phone:'(407) 279-4070'},
   {id:'s40', num:'S-40', name:'Sedanos #40', addr:'12981 S Orange Blossom Trl',city:'Orlando',        state:'FL', lat:28.3774171, lng:-81.4029691, type:'store', banner:'sedanos', area:'Orlando',          phone:'(407) 608-6840'},
   {id:'s41', num:'S-41', name:'Sedanos #41', addr:'5660 Curry Ford Rd',       city:'Orlando',         state:'FL', lat:28.5221635, lng:-81.3112304, type:'store', banner:'sedanos', area:'Orlando',          phone:''},
   {id:'s42', num:'S-42', name:'Sedanos #42', addr:'3801 W Flagler St',        city:'Miami',           state:'FL', lat:25.7726835, lng:-80.257491, type:'store', banner:'sedanos', area:'Miami',            phone:'(786) 502-3420'},
@@ -742,6 +740,9 @@ function clearSel() {
   clearRouteLines();
   document.getElementById('route-result').classList.remove('show');
   document.getElementById('loading-route').classList.remove('show');
+  const searchInput = document.getElementById('loc-search-input');
+  searchInput.value = '';
+  filterList('');
   updateSelUI(); updateListHighlight();
 }
 window.clearSel = clearSel;
@@ -1015,7 +1016,7 @@ function filterList(q) {
   LOCS.forEach(loc => {
     const el=document.getElementById(`li-${loc.id}`); if(!el) return;
     if(!isVisible(loc)){el.style.display='none';return;}
-    const match=!term||loc.name.toLowerCase().includes(term)||loc.addr.toLowerCase().includes(term)||loc.city.toLowerCase().includes(term);
+    const match=!term||loc.name.toLowerCase().includes(term)||loc.addr.toLowerCase().includes(term)||loc.city.toLowerCase().includes(term)||(loc.contact&&loc.contact.toLowerCase().includes(term));
     el.style.display=match?'flex':'none';
   });
 }
