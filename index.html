@@ -551,7 +551,7 @@ let map;
 // MAP INIT
 // ─────────────────────────────────────────────────────────
 function init() {
-  map = L.map('map', {center:[25.80,-80.31], zoom:11, zoomControl:true});
+  map = L.map('map', {center:[25.80,-80.31], zoom:11, zoomControl:true, attributionControl:false});
   L.gridLayer.googleMutant({type:'roadmap', maxZoom:20}).addTo(map);
 
   LOCS.forEach(loc => {
