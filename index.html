@@ -6,6 +6,8 @@
 <title>Ya Voy — Store Route Intelligence</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAsEci-SSFjGTD60rahMAxXfP-nxypjYzk"></script>
+<script src="https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -552,9 +554,7 @@ let map;
 // ─────────────────────────────────────────────────────────
 function init() {
   map = L.map('map', {center:[25.80,-80.31], zoom:11, zoomControl:true});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution:'&copy; OpenStreetMap &copy; CARTO', subdomains:'abcd', maxZoom:20
-  }).addTo(map);
+  L.gridLayer.googleMutant({type:'roadmap', maxZoom:20}).addTo(map);
 
   LOCS.forEach(loc => {
     const m = makeMarker(loc);
