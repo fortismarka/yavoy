@@ -24,23 +24,21 @@
     box-shadow:0 2px 12px rgba(26,39,68,.07);
   }
   .logo-mark{
-    display:flex;align-items:center;gap:10px;text-decoration:none;
+    display:flex;align-items:center;gap:0;text-decoration:none;
   }
-  .logo-icon{
-    width:38px;height:38px;border-radius:10px;
-    background:linear-gradient(135deg,#1a2744 0%,#2d4a8c 100%);
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;
-    color:#fff;letter-spacing:-0.5px;flex-shrink:0;
-    box-shadow:0 2px 8px rgba(26,39,68,.25);
+  .logo-wordmark{
+    font-family:'Nunito',sans-serif;font-weight:900;font-size:28px;
+    letter-spacing:-1px;line-height:1;
   }
-  .logo-text .brand{
-    font-family:'Nunito',sans-serif;font-weight:900;font-size:19px;
-    color:#1a2744;letter-spacing:-0.5px;line-height:1;
-  }
-  .logo-text .tagline{
-    font-size:11px;color:#7a91b8;font-weight:600;line-height:1;
-    letter-spacing:0.3px;
+  .logo-wordmark .lw-ya{color:#1a2744;}
+  .logo-wordmark .lw-V{color:#2563eb;font-size:34px;letter-spacing:-2px;}
+  .logo-wordmark .lw-oy{color:#1a2744;}
+  .logo-tagline{
+    font-size:10px;color:#7a91b8;font-weight:600;
+    letter-spacing:0.8px;text-transform:uppercase;
+    margin-left:10px;padding-left:10px;
+    border-left:1.5px solid #e8edf5;
+    align-self:center;line-height:1.3;
   }
 
   /* Banner Toggle */
@@ -332,11 +330,8 @@
 <!-- HEADER -->
 <header>
   <a class="logo-mark" href="#">
-    <div class="logo-icon">YV</div>
-    <div class="logo-text">
-      <div class="brand">Ya Voy</div>
-      <div class="tagline">Store Route Intelligence</div>
-    </div>
+    <div class="logo-wordmark"><span class="lw-ya">ya</span><span class="lw-V">V</span><span class="lw-oy">oy</span></div>
+    <div class="logo-tagline">Store Route<br>Intelligence</div>
   </a>
 
   <!-- Banner Toggle -->
@@ -449,6 +444,9 @@
     <div class="oop-badge" id="oop-orlando" style="top:88px;left:16px" onclick="flyTo('orlando')">
       <span class="oop-arrow">↑</span> Orlando / Kissimmee — 3 stores
     </div>
+    <div class="oop-badge" id="oop-miami" style="top:16px;left:16px;display:none" onclick="flyTo('miami')">
+      <span class="oop-arrow">↙</span> Back to Miami-Dade
+    </div>
     <div class="map-legend">
       <div class="ml-title">Legend</div>
       <div class="ml-item"><div class="ml-sw" style="background:#FFD600;border-radius:50% 50% 50% 0;transform:rotate(-45deg)"></div>Fresco</div>
@@ -500,39 +498,39 @@ const LOCS = [
   {id:'l389L', num:'389L', name:'Fresco #389L',  addr:'18302 SW 137th Ave',      city:'Miami',        state:'FL', lat:25.5980698, lng:-80.4147860, type:'liquor',  banner:'fresco', contact:'Maximo Cintado',      phone:'305-234-0265'},
   {id:'l2451L',num:'2451L',name:'Fresco #2451L', addr:'4056 N Armenia Ave',      city:'Tampa',        state:'FL', lat:27.9756994, lng:-82.4858111, type:'liquor',  banner:'fresco', contact:'Luis Estrabo',        phone:'813-876-2008'},
   // ── SEDANOS (35 stores — real CSV data) ──
-  {id:'s1',  num:'S-1',  name:'Sedanos #1',  addr:'840 E 41st St',            city:'Hialeah',         state:'FL', lat:25.8596383, lng:-80.2658023, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 696-0928'},
-  {id:'s4',  num:'S-4',  name:'Sedanos #4',  addr:'6709 W Flagler St',        city:'Miami',           state:'FL', lat:25.7707159, lng:-80.3048639, type:'store', banner:'sedanos', area:'West Miami',       phone:'(305) 266-6722'},
-  {id:'s5',  num:'S-5',  name:'Sedanos #5',  addr:'9688 SW 24th St',          city:'Miami',           state:'FL', lat:25.7461548, lng:-80.3509918, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 221-8351'},
-  {id:'s7',  num:'S-7',  name:'Sedanos #7',  addr:'4803 SW 8th St',           city:'Coral Gables',    state:'FL', lat:25.7646093, lng:-80.2738587, type:'store', banner:'sedanos', area:'Coral Gables',     phone:'(305) 446-5872'},
-  {id:'s8',  num:'S-8',  name:'Sedanos #8',  addr:'3950 W 12th Ave',          city:'Hialeah',         state:'FL', lat:25.8569027, lng:-80.3074696, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 556-6477'},
-  {id:'s9',  num:'S-9',  name:'Sedanos #9',  addr:'4040 E 4th Ave',           city:'Hialeah',         state:'FL', lat:25.8590665, lng:-80.2752092, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 825-1725'},
-  {id:'s10', num:'S-10', name:'Sedanos #10', addr:'1690 W 68th St',           city:'Hialeah',         state:'FL', lat:25.8838139, lng:-80.3174289, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 556-5201'},
-  {id:'s11', num:'S-11', name:'Sedanos #11', addr:'950 E 4th Ave',            city:'Hialeah',         state:'FL', lat:25.8307054, lng:-80.2741994, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 884-0032'},
-  {id:'s14', num:'S-14', name:'Sedanos #14', addr:'1263 W Flagler St',        city:'Miami',           state:'FL', lat:25.7742469, lng:-80.2158355, type:'store', banner:'sedanos', area:'Little Havana',    phone:'(305) 324-1687'},
-  {id:'s15', num:'S-15', name:'Sedanos #15', addr:'13659 SW 26th St',         city:'Miami',           state:'FL', lat:25.7450595, lng:-80.4156836, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 227-1140'},
-  {id:'s16', num:'S-16', name:'Sedanos #16', addr:'3925 Palm Ave',            city:'Hialeah',         state:'FL', lat:25.8581782, lng:-80.2821756, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 409-7897'},
-  {id:'s17', num:'S-17', name:'Sedanos #17', addr:'10720 W Flagler St',       city:'Miami',           state:'FL', lat:25.7671577, lng:-80.3696058, type:'store', banner:'sedanos', area:'Miami',            phone:'(305) 554-8889'},
-  {id:'s18', num:'S-18', name:'Sedanos #18', addr:'12175 SW 26th St',         city:'Miami',           state:'FL', lat:25.746688, lng:-80.3902903, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 559-5221'},
-  {id:'s20', num:'S-20', name:'Sedanos #20', addr:'6430 NW 186th St',         city:'Miami Gardens',   state:'FL', lat:25.9416294, lng:-80.3052584, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(305) 558-5073'},
-  {id:'s21', num:'S-21', name:'Sedanos #21', addr:'13794 SW 152nd St',        city:'Miami',           state:'FL', lat:25.6251876, lng:-80.4166259, type:'store', banner:'sedanos', area:'West Kendall',     phone:'(305) 255-3386'},
-  {id:'s22', num:'S-22', name:'Sedanos #22', addr:'5360 W 16th Ave',          city:'Hialeah',         state:'FL', lat:25.8720242, lng:-80.3169663, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 828-1060'},
-  {id:'s23', num:'S-23', name:'Sedanos #23', addr:'2425 SW 8th St',           city:'Miami',           state:'FL', lat:25.765498, lng:-80.2353553, type:'store', banner:'sedanos', area:'Little Havana',    phone:''},
-  {id:'s24', num:'S-24', name:'Sedanos #24', addr:'2325 N State Road 7',      city:'Hollywood',       state:'FL', lat:26.0313207, lng:-80.2073815, type:'store', banner:'sedanos', area:'Hollywood',        phone:'(954) 986-9281'},
-  {id:'s26', num:'S-26', name:'Sedanos #26', addr:'2301 W 52nd St',           city:'Hialeah',         state:'FL', lat:25.870082, lng:-80.3293921, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 824-9954'},
-  {id:'s27', num:'S-27', name:'Sedanos #27', addr:'10333 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0095382, lng:-80.2841350, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 450-0793'},
-  {id:'s28', num:'S-28', name:'Sedanos #28', addr:'3140 W 76th St',           city:'Hialeah',         state:'FL', lat:25.890167, lng:-80.3465494, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 621-8400', sameAsOffice:true},
-  {id:'s29', num:'S-29', name:'Sedanos #29', addr:'16255 SW 88th St',         city:'Miami',           state:'FL', lat:25.6854892, lng:-80.4555109, type:'store', banner:'sedanos', area:'West Kendall',     phone:'(305) 385-2966'},
-  {id:'s31', num:'S-31', name:'Sedanos #31', addr:'831 NE 8th St',            city:'Homestead',       state:'FL', lat:25.4783495, lng:-80.4665470, type:'store', banner:'sedanos', area:'Homestead',        phone:'(305) 245-1405'},
-  {id:'s32', num:'S-32', name:'Sedanos #32', addr:'14655 SW 56th St',         city:'Miami',           state:'FL', lat:25.7156966, lng:-80.4303050, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 220-7313'},
-  {id:'s33', num:'S-33', name:'Sedanos #33', addr:'10780 NW 58th St',         city:'Doral',           state:'FL', lat:25.8249731, lng:-80.3718571, type:'store', banner:'sedanos', area:'Doral',            phone:'(305) 716-2884'},
-  {id:'s34', num:'S-34', name:'Sedanos #34', addr:'17171 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0090814, lng:-80.3753471, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 499-7815'},
-  {id:'s36', num:'S-36', name:'Sedanos #36', addr:'18600 NW 87th Ave',        city:'Miami Gardens',   state:'FL', lat:25.9443947, lng:-80.3428511, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(786) 364-4120', nearHQ:true},
-  {id:'s37', num:'S-37', name:'Sedanos #37', addr:'14524 SW 8th St',          city:'Miami',           state:'FL', lat:25.7598371, lng:-80.4304789, type:'store', banner:'sedanos', area:'West Dade',        phone:'(786) 364-9760'},
-  {id:'s38', num:'S-38', name:'Sedanos #38', addr:'8601 Bird Rd',             city:'Miami',           state:'FL', lat:25.7344114, lng:-80.3339382, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 403-8010'},
-  {id:'s40', num:'S-40', name:'Sedanos #40', addr:'12981 S Orange Blossom Trl',city:'Orlando',        state:'FL', lat:28.3774171, lng:-81.4029691, type:'store', banner:'sedanos', area:'Orlando',          phone:'(407) 608-6840'},
-  {id:'s41', num:'S-41', name:'Sedanos #41', addr:'5660 Curry Ford Rd',       city:'Orlando',         state:'FL', lat:28.5221635, lng:-81.3112304, type:'store', banner:'sedanos', area:'Orlando',          phone:''},
-  {id:'s42', num:'S-42', name:'Sedanos #42', addr:'3801 W Flagler St',        city:'Miami',           state:'FL', lat:25.7726835, lng:-80.257491, type:'store', banner:'sedanos', area:'Miami',            phone:'(786) 502-3420'},
-  {id:'s43', num:'S-43', name:'Sedanos #43', addr:'1170 W 49th St',           city:'Hialeah',         state:'FL', lat:25.8659759, lng:-80.3060331, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 364-4100'},
+  {id:'s1',  num:'1',  name:'Sedanos #1',  addr:'840 E 41st St',            city:'Hialeah',         state:'FL', lat:25.8596383, lng:-80.2658023, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 696-0928'},
+  {id:'s4',  num:'4',  name:'Sedanos #4',  addr:'6709 W Flagler St',        city:'Miami',           state:'FL', lat:25.7707159, lng:-80.3048639, type:'store', banner:'sedanos', area:'West Miami',       phone:'(305) 266-6722'},
+  {id:'s5',  num:'5',  name:'Sedanos #5',  addr:'9688 SW 24th St',          city:'Miami',           state:'FL', lat:25.7461548, lng:-80.3509918, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 221-8351'},
+  {id:'s7',  num:'7',  name:'Sedanos #7',  addr:'4803 SW 8th St',           city:'Coral Gables',    state:'FL', lat:25.7646093, lng:-80.2738587, type:'store', banner:'sedanos', area:'Coral Gables',     phone:'(305) 446-5872'},
+  {id:'s8',  num:'8',  name:'Sedanos #8',  addr:'3950 W 12th Ave',          city:'Hialeah',         state:'FL', lat:25.8569027, lng:-80.3074696, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 556-6477'},
+  {id:'s9',  num:'9',  name:'Sedanos #9',  addr:'4040 E 4th Ave',           city:'Hialeah',         state:'FL', lat:25.8590665, lng:-80.2752092, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 825-1725'},
+  {id:'s10', num:'10', name:'Sedanos #10', addr:'1690 W 68th St',           city:'Hialeah',         state:'FL', lat:25.8838139, lng:-80.3174289, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 556-5201'},
+  {id:'s11', num:'11', name:'Sedanos #11', addr:'950 E 4th Ave',            city:'Hialeah',         state:'FL', lat:25.8307054, lng:-80.2741994, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 884-0032'},
+  {id:'s14', num:'14', name:'Sedanos #14', addr:'1263 W Flagler St',        city:'Miami',           state:'FL', lat:25.7742469, lng:-80.2158355, type:'store', banner:'sedanos', area:'Little Havana',    phone:'(305) 324-1687'},
+  {id:'s15', num:'15', name:'Sedanos #15', addr:'13659 SW 26th St',         city:'Miami',           state:'FL', lat:25.7450595, lng:-80.4156836, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 227-1140'},
+  {id:'s16', num:'16', name:'Sedanos #16', addr:'3925 Palm Ave',            city:'Hialeah',         state:'FL', lat:25.8581782, lng:-80.2821756, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 409-7897'},
+  {id:'s17', num:'17', name:'Sedanos #17', addr:'10720 W Flagler St',       city:'Miami',           state:'FL', lat:25.7671577, lng:-80.3696058, type:'store', banner:'sedanos', area:'Miami',            phone:'(305) 554-8889'},
+  {id:'s18', num:'18', name:'Sedanos #18', addr:'12175 SW 26th St',         city:'Miami',           state:'FL', lat:25.746688, lng:-80.3902903, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 559-5221'},
+  {id:'s20', num:'20', name:'Sedanos #20', addr:'6430 NW 186th St',         city:'Miami Gardens',   state:'FL', lat:25.9416294, lng:-80.3052584, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(305) 558-5073'},
+  {id:'s21', num:'21', name:'Sedanos #21', addr:'13794 SW 152nd St',        city:'Miami',           state:'FL', lat:25.6251876, lng:-80.4166259, type:'store', banner:'sedanos', area:'West Kendall',     phone:'(305) 255-3386'},
+  {id:'s22', num:'22', name:'Sedanos #22', addr:'5360 W 16th Ave',          city:'Hialeah',         state:'FL', lat:25.8720242, lng:-80.3169663, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 828-1060'},
+  {id:'s23', num:'23', name:'Sedanos #23', addr:'2425 SW 8th St',           city:'Miami',           state:'FL', lat:25.765498, lng:-80.2353553, type:'store', banner:'sedanos', area:'Little Havana',    phone:''},
+  {id:'s24', num:'24', name:'Sedanos #24', addr:'2325 N State Road 7',      city:'Hollywood',       state:'FL', lat:26.0313207, lng:-80.2073815, type:'store', banner:'sedanos', area:'Hollywood',        phone:'(954) 986-9281'},
+  {id:'s26', num:'26', name:'Sedanos #26', addr:'2301 W 52nd St',           city:'Hialeah',         state:'FL', lat:25.870082, lng:-80.3293921, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(305) 824-9954'},
+  {id:'s27', num:'27', name:'Sedanos #27', addr:'10333 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0095382, lng:-80.2841350, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 450-0793'},
+  {id:'s28', num:'28', name:'Sedanos #28', addr:'3140 W 76th St',           city:'Hialeah',         state:'FL', lat:25.890167, lng:-80.3465494, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 621-8400', sameAsOffice:true},
+  {id:'s29', num:'29', name:'Sedanos #29', addr:'16255 SW 88th St',         city:'Miami',           state:'FL', lat:25.6854892, lng:-80.4555109, type:'store', banner:'sedanos', area:'West Kendall',     phone:'(305) 385-2966'},
+  {id:'s31', num:'31', name:'Sedanos #31', addr:'831 NE 8th St',            city:'Homestead',       state:'FL', lat:25.4783495, lng:-80.4665470, type:'store', banner:'sedanos', area:'Homestead',        phone:'(305) 245-1405'},
+  {id:'s32', num:'32', name:'Sedanos #32', addr:'14655 SW 56th St',         city:'Miami',           state:'FL', lat:25.7156966, lng:-80.4303050, type:'store', banner:'sedanos', area:'West Dade',        phone:'(305) 220-7313'},
+  {id:'s33', num:'33', name:'Sedanos #33', addr:'10780 NW 58th St',         city:'Doral',           state:'FL', lat:25.8249731, lng:-80.3718571, type:'store', banner:'sedanos', area:'Doral',            phone:'(305) 716-2884'},
+  {id:'s34', num:'34', name:'Sedanos #34', addr:'17171 Pines Blvd',         city:'Pembroke Pines',  state:'FL', lat:26.0090814, lng:-80.3753471, type:'store', banner:'sedanos', area:'Pembroke Pines',   phone:'(954) 499-7815'},
+  {id:'s36', num:'36', name:'Sedanos #36', addr:'18600 NW 87th Ave',        city:'Miami Gardens',   state:'FL', lat:25.9443947, lng:-80.3428511, type:'store', banner:'sedanos', area:'Miami Gardens',    phone:'(786) 364-4120', nearHQ:true},
+  {id:'s37', num:'37', name:'Sedanos #37', addr:'14524 SW 8th St',          city:'Miami',           state:'FL', lat:25.7598371, lng:-80.4304789, type:'store', banner:'sedanos', area:'West Dade',        phone:'(786) 364-9760'},
+  {id:'s38', num:'38', name:'Sedanos #38', addr:'8601 Bird Rd',             city:'Miami',           state:'FL', lat:25.7344114, lng:-80.3339382, type:'store', banner:'sedanos', area:'Westchester',      phone:'(305) 403-8010'},
+  {id:'s40', num:'40', name:'Sedanos #40', addr:'12981 S Orange Blossom Trl',city:'Orlando',        state:'FL', lat:28.3774171, lng:-81.4029691, type:'store', banner:'sedanos', area:'Orlando',          phone:'(407) 608-6840'},
+  {id:'s41', num:'41', name:'Sedanos #41', addr:'5660 Curry Ford Rd',       city:'Orlando',         state:'FL', lat:28.5221635, lng:-81.3112304, type:'store', banner:'sedanos', area:'Orlando',          phone:''},
+  {id:'s42', num:'42', name:'Sedanos #42', addr:'3801 W Flagler St',        city:'Miami',           state:'FL', lat:25.7726835, lng:-80.257491, type:'store', banner:'sedanos', area:'Miami',            phone:'(786) 502-3420'},
+  {id:'s43', num:'43', name:'Sedanos #43', addr:'1170 W 49th St',           city:'Hialeah',         state:'FL', lat:25.8659759, lng:-80.3060331, type:'store', banner:'sedanos', area:'Hialeah',          phone:'(786) 364-4100'},
   // ── Offices ──
   {id:'hq',   num:'HQ',  name:'Headquarters',      addr:'18610 NW 87th Ave #300', city:'Hialeah', state:'FL', lat:25.9435616, lng:-80.3428613, type:'office', banner:'office', contact:'Main Office', phone:'305-824-1034'},
   {id:'off2', num:'W76', name:'Office — W 76th St', addr:'3140 W 76th St',         city:'Hialeah', state:'FL', lat:25.890167, lng:-80.3465494, type:'office', banner:'office', contact:'',           phone:''},
@@ -626,6 +624,8 @@ function markerSVG(loc, isA, isB) {
     : loc.type === 'liquor' ? '#b45309'
     : loc.type === 'office' ? '#334155'
     : '#d4b800';  // Fresco store stroke
+  // Text color: dark on yellow/orange, white on red/dark
+  const textColor = (!isA && !isB && (loc.type==='store' && loc.banner==='fresco' || loc.type==='liquor')) ? '#1a2744' : '#fff';
   const sw = (isA || isB) ? 2.5 : 1.5;
   const label = loc.num;
   const fs = label.length >= 5 ? 6 : label.length >= 4 ? 7 : label.length === 3 ? 8.5 : 10;
@@ -648,7 +648,7 @@ function markerSVG(loc, isA, isB) {
     <circle cx="19" cy="18.5" r="10.5" fill="rgba(255,255,255,.18)"/>
     ${isA||isB ? `<circle cx="19" cy="18.5" r="14" fill="none" stroke="${stroke}" stroke-width="2" opacity=".5"/>` : ''}
     <text x="19" y="22.5" text-anchor="middle" dominant-baseline="middle"
-      font-family="Nunito,sans-serif" font-size="${fs}" font-weight="900" fill="#fff"
+      font-family="Nunito,sans-serif" font-size="${fs}" font-weight="900" fill="${textColor}"
       letter-spacing="-0.3">${label}</text>
     ${loc.placeholder ? `<circle cx="29" cy="8" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
     <text x="29" y="11.5" text-anchor="middle" font-family="Nunito" font-size="7" font-weight="900" fill="#fff">!</text>` : ''}
@@ -927,18 +927,22 @@ function updateOOP() {
   const tampaVis  =LOCS.filter(l=>l.city==='Tampa'&&isVisible(l));
   const lehighVis =LOCS.filter(l=>l.city==='Lehigh Acres'&&isVisible(l));
   const orlandoVis=LOCS.filter(l=>(l.city==='Orlando'||l.city==='Kissimmee')&&isVisible(l));
+  const miamiVis  =LOCS.filter(l=>['Miami','Hialeah','Coral Gables','Doral','Miami Gardens','Homestead','Hollywood','Pembroke Pines','North Lauderdale'].includes(l.city)&&isVisible(l));
   const tampaOOP  =tampaVis.length>0  &&!tampaVis.some(l=>b.contains([l.lat,l.lng]));
   const lehighOOP =lehighVis.length>0 &&!lehighVis.some(l=>b.contains([l.lat,l.lng]));
   const orlandoOOP=orlandoVis.length>0&&!orlandoVis.some(l=>b.contains([l.lat,l.lng]));
+  const miamiOOP  =miamiVis.length>0  &&!miamiVis.some(l=>b.contains([l.lat,l.lng]));
   document.getElementById('oop-tampa').style.display  =tampaOOP   ?'flex':'none';
   document.getElementById('oop-lehigh').style.display =lehighOOP  ?'flex':'none';
   document.getElementById('oop-orlando').style.display=orlandoOOP ?'flex':'none';
+  document.getElementById('oop-miami').style.display  =miamiOOP   ?'flex':'none';
 }
 
 function flyTo(region) {
   if(region==='tampa')   map.flyTo([27.97,-82.52], 11,{duration:1.5});
   if(region==='lehigh')  map.flyTo([26.62,-81.63], 13,{duration:1.5});
   if(region==='orlando') map.flyTo([28.40,-81.38], 10,{duration:1.5});
+  if(region==='miami')   map.flyTo([25.80,-80.31], 11,{duration:1.5});
 }
 window.flyTo=flyTo;
 
