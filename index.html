@@ -643,19 +643,26 @@ function markerSVG(loc, isA, isB) {
     </svg>`;
   }
   const isLiquor = loc.type === 'liquor';
-  const w = isLiquor ? 30 : 38;
-  const h = isLiquor ? 41 : 52;
-  const cx = w/2, cy = Math.round(h*0.355);
-  const pinPath = `M${cx} 1.5C${cx-9.4} 1.5 2 ${cy-9.4} 2 ${cy}c0 ${h-cy-1} ${cx-2} ${h-cy-1.5} ${cx-2} ${h-cy-1.5}s${cx-2}-${h-cy-2} ${cx-2}-${h-cy-1.5}C${w-2} ${cy-9.4} ${cx+9.4} 1.5 ${cx} 1.5z`;
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
-    <path d="M${cx} 1.5C${cx-9.4} 1.5 2 ${cy-9.4} 2 ${cy}c0 ${Math.round((h-cy)*0.84)} ${cx-2} ${h-cy-1} ${cx-2} ${h-cy-1}s${cx-2}-${Math.round((h-cy)*0.84)+1} ${cx-2}-${h-cy-1}C${w-2} ${cy-9.4} ${cx+9.4} 1.5 ${cx} 1.5z"
+  if (isLiquor) {
+    // Smaller pin: 30x41, same proper teardrop shape
+    return `<svg width="30" height="41" viewBox="0 0 30 41" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15 1.5C8.1 1.5 2 7.6 2 14.5c0 10.6 13 25 13 25s13-14.4 13-25C28 7.6 21.9 1.5 15 1.5z"
+        fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+      ${isA||isB ? `<circle cx="15" cy="14.5" r="11" fill="none" stroke="${stroke}" stroke-width="2" opacity=".5"/>` : ''}
+      <text x="15" y="18" text-anchor="middle" dominant-baseline="middle"
+        font-family="Nunito,sans-serif" font-size="${fs}" font-weight="900" fill="${textColor}"
+        letter-spacing="-0.3">${label}</text>
+    </svg>`;
+  }
+  return `<svg width="38" height="52" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+    <path d="M19 1.5C9.6 1.5 2 9.1 2 18.5c0 13.5 17 32 17 32s17-18.5 17-32C36 9.1 28.4 1.5 19 1.5z"
       fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
-    ${isA||isB ? `<circle cx="${cx}" cy="${cy}" r="${Math.round(cx*0.93)}" fill="none" stroke="${stroke}" stroke-width="2" opacity=".5"/>` : ''}
-    <text x="${cx}" y="${cy+4}" text-anchor="middle" dominant-baseline="middle"
+    ${isA||isB ? `<circle cx="19" cy="18.5" r="14" fill="none" stroke="${stroke}" stroke-width="2" opacity=".5"/>` : ''}
+    <text x="19" y="22.5" text-anchor="middle" dominant-baseline="middle"
       font-family="Nunito,sans-serif" font-size="${fs}" font-weight="900" fill="${textColor}"
       letter-spacing="-0.3">${label}</text>
-    ${loc.placeholder ? `<circle cx="${w-9}" cy="8" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
-    <text x="${w-9}" y="11.5" text-anchor="middle" font-family="Nunito" font-size="7" font-weight="900" fill="#fff">!</text>` : ''}
+    ${loc.placeholder ? `<circle cx="29" cy="8" r="5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>
+    <text x="29" y="11.5" text-anchor="middle" font-family="Nunito" font-size="7" font-weight="900" fill="#fff">!</text>` : ''}
   </svg>`;
 }
 
