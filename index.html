@@ -738,7 +738,8 @@ function makeIcon(loc, isA, isB) {
 }
 
 function makeMarker(loc) {
-  const m = L.marker([loc.lat,loc.lng], {icon:makeIcon(loc,false,false)});
+  const zOffset = loc.type === 'liquor' ? 1000 : 0;
+  const m = L.marker([loc.lat,loc.lng], {icon:makeIcon(loc,false,false), zIndexOffset:zOffset});
   m.on('click', () => handleClick(loc.id));
   m.bindPopup(() => popupContent(loc), {maxWidth:240});
   return m;
